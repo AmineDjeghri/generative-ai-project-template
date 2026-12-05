@@ -1,30 +1,25 @@
 set shell := ["bash", "-cu"]
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 set dotenv-load
-set dotenv-filename := ".env"
 
 # ============================================================================
 # Variables
 # ============================================================================
 
-# Colors (empty on Windows, where recipes run in PowerShell)
-GREEN := if os_family() == "windows" { "" } else { `printf '\033[0;32m'` }
-YELLOW := if os_family() == "windows" { "" } else { `printf '\033[0;33m'` }
-RED := if os_family() == "windows" { "" } else { `printf '\033[0;31m'` }
-CYAN := if os_family() == "windows" { "" } else { `printf '\033[0;36m'` }
-NC := if os_family() == "windows" { "" } else { `printf '\033[0m'` }
+# Colors (just built-in constants; they work on every shell, including PowerShell)
+NC := NORMAL
 
 # Packages built and released (override with the PACKAGE_PROJECTS environment variable)
-PACKAGE_PROJECTS := env("PACKAGE_PROJECTS", "backend frontend")
+PACKAGE_PROJECTS := env('PACKAGE_PROJECTS', 'backend frontend')
 
 # Extra flags for `uv sync` in the install recipes, e.g. UV_SYNC_FLAGS="--locked --no-editable"
-UV_SYNC_FLAGS := env("UV_SYNC_FLAGS", "")
+UV_SYNC_FLAGS := env('UV_SYNC_FLAGS', '')
 
 INTEGRATION_PATHS := "tests/integration"
 
 # Ollama (override in .env or the environment)
-OLLAMA_MODEL_NAME := env("OLLAMA_MODEL_NAME", "qwen3.5:0.8b")
-OLLAMA_EMBEDDING_MODEL_NAME := env("OLLAMA_EMBEDDING_MODEL_NAME", "all-minilm:l6-v2")
+OLLAMA_MODEL_NAME := env('OLLAMA_MODEL_NAME', 'qwen3.5:0.8b')
+OLLAMA_EMBEDDING_MODEL_NAME := env('OLLAMA_EMBEDDING_MODEL_NAME', 'all-minilm:l6-v2')
 
 # ============================================================================
 # Help
@@ -36,109 +31,114 @@ default:
     @just --list
 
 alias help := default
-alias all := default
+
+# Show the available recipes, then report completion
+[group('help')]
+all: default
+    @echo "{{ GREEN }}all complete{{ NC }}"
 
 # ============================================================================
 # Install
 # ============================================================================
 
 # Install uv
-[group('install')]
+[group('setup')]
 [unix]
 install-uv:
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "{{CYAN}}=========> installing uv {{NC}}"
+    echo "{{ CYAN }}=========> installing uv {{ NC }}"
     if command -v uv >/dev/null 2>&1; then
-        echo "{{GREEN}}uv exists at $(command -v uv) {{NC}}"
+        echo "{{ GREEN }}uv exists at $(command -v uv) {{ NC }}"
         uv --version
     else
-        echo "{{YELLOW}}Installing uv{{NC}}"
+        echo "{{ YELLOW }}Installing uv{{ NC }}"
         curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" sh
     fi
+    echo "{{ GREEN }}install-uv complete{{ NC }}"
 
 # Install uv
-[group('install')]
+[group('setup')]
 [windows]
 install-uv:
     $ErrorActionPreference = 'Stop'; $uv = Get-Command uv -ErrorAction SilentlyContinue; if ($uv) { Write-Host 'uv exists at' $uv.Source -ForegroundColor Green; uv --version } else { Write-Host 'Installing uv' -ForegroundColor Yellow; irm https://astral.sh/uv/install.ps1 | iex }
 
 # Explicitly update an existing uv installation
-[group('install')]
+[group('setup')]
 update-uv:
     uv self update
 
 # Install quality and docs tools without application or Torch dependencies
-[group('install')]
+[group('setup')]
 install-tools:
-    uv sync --only-group dev --only-group docs {{UV_SYNC_FLAGS}}
+    uv sync --only-group dev --only-group docs {{ UV_SYNC_FLAGS }}
 
 # Install release tools without application or Torch dependencies
-[group('install')]
+[group('setup')]
 install-release:
-    uv sync --only-group dev {{UV_SYNC_FLAGS}}
+    uv sync --only-group dev {{ UV_SYNC_FLAGS }}
 
-# Install application, dev and docs dependencies (no PyTorch); installs the git hooks in a checkout
-[group('install')]
+# Install application, dev and docs dependencies (no PyTorch)
+[group('setup')]
 install-dev:
-    @echo "{{CYAN}}=========> install-dev...{{NC}}"
-    @echo "{{YELLOW}}=========> Installing dependencies (dev & docs groups included)...{{NC}}"
-    uv sync --all-packages --all-groups {{UV_SYNC_FLAGS}}
-    @echo "{{GREEN}}Dependencies installed.{{NC}}"
+    @echo "{{ CYAN }}=========> install-dev...{{ NC }}"
+    @echo "{{ YELLOW }}=========> Installing dependencies (dev & docs groups included)...{{ NC }}"
+    uv sync --all-packages --all-groups {{ UV_SYNC_FLAGS }}
+    @echo "{{ GREEN }}Dependencies installed.{{ NC }}"
     @just _pre-commit-install-auto
 
 # Install dev dependencies plus optional CPU PyTorch
-[group('install')]
+[group('setup')]
 install-dev-cpu:
-    uv sync --all-packages --all-groups --extra cpu {{UV_SYNC_FLAGS}}
+    uv sync --all-packages --all-groups --extra cpu {{ UV_SYNC_FLAGS }}
     @just _pre-commit-install-auto
 
 # Install dev dependencies plus optional CUDA PyTorch
-[group('install')]
+[group('setup')]
 install-dev-cuda:
-    @echo "{{CYAN}}=========> install-dev-cuda...{{NC}}"
-    @echo "{{YELLOW}}=========> Installing dependencies (dev & docs groups included)...{{NC}}"
-    uv sync --all-packages --all-groups --extra cuda {{UV_SYNC_FLAGS}}
-    @echo "{{GREEN}}Dependencies installed.{{NC}}"
+    @echo "{{ CYAN }}=========> install-dev-cuda...{{ NC }}"
+    @echo "{{ YELLOW }}=========> Installing dependencies (dev & docs groups included)...{{ NC }}"
+    uv sync --all-packages --all-groups --extra cuda {{ UV_SYNC_FLAGS }}
+    @echo "{{ GREEN }}Dependencies installed.{{ NC }}"
     @just _pre-commit-install-auto
 
 # Install prod dependencies only
-[group('install')]
+[group('setup')]
 install-prod:
-    @echo "{{CYAN}}=========> Installing dependencies (PROD)...{{NC}}"
+    @echo "{{ CYAN }}=========> Installing dependencies (PROD)...{{ NC }}"
     uv sync --all-packages
-    @echo "{{GREEN}}Dependencies installed.{{NC}}"
+    @echo "{{ GREEN }}Dependencies installed.{{ NC }}"
 
 # Install prod dependencies only (CUDA)
-[group('install')]
+[group('setup')]
 install-prod-cuda:
-    @echo "{{CYAN}}=========> Installing dependencies (PROD, CUDA)...{{NC}}"
+    @echo "{{ CYAN }}=========> Installing dependencies (PROD, CUDA)...{{ NC }}"
     uv sync --all-packages --extra cuda
-    @echo "{{GREEN}}Dependencies installed.{{NC}}"
+    @echo "{{ GREEN }}Dependencies installed.{{ NC }}"
 
 # Install frontend dependencies
-[group('install')]
+[group('setup')]
 [working-directory('frontend')]
 install-frontend:
-    @echo "{{CYAN}}=========> Installing frontend dependencies...{{NC}}"
-    uv sync {{UV_SYNC_FLAGS}}
-    @echo "{{GREEN}}Dependencies installed.{{NC}}"
+    @echo "{{ CYAN }}=========> Installing frontend dependencies...{{ NC }}"
+    uv sync {{ UV_SYNC_FLAGS }}
+    @echo "{{ GREEN }}Dependencies installed.{{ NC }}"
 
 # Install backend dependencies (no PyTorch)
-[group('install')]
+[group('setup')]
 [working-directory('backend')]
 install-backend:
-    @echo "{{CYAN}}=========> Installing backend dependencies...{{NC}}"
-    uv sync {{UV_SYNC_FLAGS}}
-    @echo "{{GREEN}}Dependencies installed.{{NC}}"
+    @echo "{{ CYAN }}=========> Installing backend dependencies...{{ NC }}"
+    uv sync {{ UV_SYNC_FLAGS }}
+    @echo "{{ GREEN }}Dependencies installed.{{ NC }}"
 
 # Install backend dependencies (CUDA)
-[group('install')]
+[group('setup')]
 [working-directory('backend')]
 install-backend-cuda:
-    @echo "{{CYAN}}=========> Installing backend dependencies (CUDA)...{{NC}}"
+    @echo "{{ CYAN }}=========> Installing backend dependencies (CUDA)...{{ NC }}"
     uv sync --extra cuda
-    @echo "{{GREEN}}Dependencies installed.{{NC}}"
+    @echo "{{ GREEN }}Dependencies installed.{{ NC }}"
 
 # ============================================================================
 # Quality (pre-commit, lint, format)
@@ -147,57 +147,62 @@ install-backend-cuda:
 # Install the git hooks (checks on commit, commit message format)
 [group('quality')]
 pre-commit-install:
-    @echo "{{CYAN}}=========> Installing pre-commit...{{NC}}"
+    @echo "{{ CYAN }}=========> Installing pre-commit...{{ NC }}"
     uv run prek install --hook-type pre-commit --hook-type commit-msg
+    @echo "{{ GREEN }}pre-commit-install complete{{ NC }}"
 
 # Used by install-dev: install the git hooks in a real checkout only (not in CI or Docker)
 [private]
 _pre-commit-install-auto:
     #!/usr/bin/env bash
-    set -uo pipefail
+    set -euo pipefail
     if [ -z "${CI:-}" ] && git rev-parse --git-dir >/dev/null 2>&1; then
-        just pre-commit-install || echo "{{YELLOW}}Git hooks not installed (see the error above); fix it, then run: just pre-commit-install{{NC}}"
+        just pre-commit-install || echo "{{ YELLOW }}Git hooks not installed (see the error above); fix it, then run: just pre-commit-install{{ NC }}"
     fi
 
-# Warn when the git hooks are not installed (non-fatal; skipped in CI)
+# Warn when the Git hooks are not installed (non-fatal; skipped in CI)
 [group('quality')]
 pre-commit-status:
     #!/usr/bin/env bash
-    set -uo pipefail
+    set -euo pipefail
     if [ -z "${CI:-}" ] && git rev-parse --git-dir >/dev/null 2>&1; then
         hooks=$(git rev-parse --git-path hooks)
         if [ -f "$hooks/pre-commit" ] && [ -f "$hooks/commit-msg" ]; then
-            echo "{{GREEN}}Git hooks installed.{{NC}}"
+            echo "{{ GREEN }}Git hooks installed.{{ NC }}"
         else
-            echo "{{YELLOW}}WARNING: Git hooks are not installed, so commits and commit messages go unchecked. Run: just pre-commit-install{{NC}}"
+            echo "{{ YELLOW }}WARNING: Git hooks are not installed, so commits and commit messages go unchecked. Run: just pre-commit-install{{ NC }}"
         fi
     fi
 
-# Run pre-commit checks on all files, or pass prek options: `just pre-commit --files a b` (install hooks separately, once)
+# Run pre-commit checks, optionally with extra options such as --files a b (install hooks separately, once)
 [group('quality')]
 [positional-arguments]
-pre-commit *args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    echo "{{CYAN}}=========> Running pre-commit...{{NC}}"
-    if [ "$#" -eq 0 ]; then set -- --all-files; fi
+pre-commit *args='--all-files':
+    @echo "{{ CYAN }}=========> Running pre-commit...{{ NC }}"
     uv run prek run "$@"
+    @echo "{{ GREEN }}pre-commit complete{{ NC }}"
 
 # Lint code with Ruff
 [group('quality')]
 lint:
-    @echo "{{CYAN}}Linting code...{{NC}}"
+    @echo "{{ CYAN }}Linting code...{{ NC }}"
     uv run ruff check .
+    @echo "{{ GREEN }}lint complete{{ NC }}"
 
 # Format code with Ruff
 [group('quality')]
 format:
-    @echo "{{CYAN}}Formatting code...{{NC}}"
+    @echo "{{ CYAN }}Formatting code...{{ NC }}"
     uv run ruff format .
+    @echo "{{ GREEN }}format complete{{ NC }}"
 
 # Run static checks, comprehensive software validation and strict docs
-[group('quality')]
-check: pre-commit-status pre-commit test-all docs-build
+[group('test')]
+check:
+    @just pre-commit-status
+    @just pre-commit
+    @just test-all
+    @just docs-build
 
 # ============================================================================
 # Run
@@ -206,13 +211,13 @@ check: pre-commit-status pre-commit test-all docs-build
 # Run the frontend (NiceGUI)
 [group('run')]
 run-frontend:
-    @echo "{{CYAN}}Running frontend...{{NC}}"
+    @echo "{{ CYAN }}Running frontend...{{ NC }}"
     uv run --no-sync --project frontend frontend/src/genai_template_frontend/main.py
 
 # Run the backend (FastAPI)
 [group('run')]
 run-backend:
-    @echo "{{CYAN}}Running backend...{{NC}}"
+    @echo "{{ CYAN }}Running backend...{{ NC }}"
     uv run --no-sync --project backend backend/src/genai_template_backend/app.py
 
 # Run frontend and backend together
@@ -220,7 +225,7 @@ run-backend:
 run-frontend-backend:
     #!/usr/bin/env bash
     set -uo pipefail
-    echo "{{CYAN}}=========> run-frontend-backend...{{NC}}"
+    echo "{{ CYAN }}=========> run-frontend-backend...{{ NC }}"
     pids=()
     trap 'kill "${pids[@]}" 2>/dev/null || true' INT TERM
     just run-frontend & pids+=($!)
@@ -240,7 +245,7 @@ run:
 run-with-ollama:
     #!/usr/bin/env bash
     set -e
-    uv run --no-sync python scripts/check_config.py local-ollama --model "{{OLLAMA_MODEL_NAME}}" --embedding-model "{{OLLAMA_EMBEDDING_MODEL_NAME}}"
+    uv run --no-sync python scripts/check_config.py local-ollama --model "{{ OLLAMA_MODEL_NAME }}" --embedding-model "{{ OLLAMA_EMBEDDING_MODEL_NAME }}"
     pid=
     trap 'if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi' EXIT
     trap 'exit 130' INT; trap 'exit 143' TERM
@@ -264,19 +269,19 @@ run-with-ollama:
 install-ollama:
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "{{CYAN}}=========> Installing ollama first...{{NC}}"
+    echo "{{ CYAN }}=========> Installing ollama first...{{ NC }}"
     if [ "$(uname)" = "Darwin" ]; then
         echo "Detected macOS. Installing Ollama with Homebrew..."
         brew install --cask ollama
     elif [ "$(uname)" = "Linux" ]; then
         echo "Detected Linux. Installing Ollama with curl..."
         if command -v ollama >/dev/null 2>&1; then
-            echo "{{GREEN}}Ollama is already installed.{{NC}}"
+            echo "{{ GREEN }}Ollama is already installed.{{ NC }}"
         else
             curl -fsSL https://ollama.com/install.sh | sh
         fi
     else
-        echo "{{RED}}Unsupported OS. Please install Ollama manually.{{NC}}"
+        echo "{{ RED }}Unsupported OS. Please install Ollama manually.{{ NC }}"
         exit 1
     fi
 
@@ -285,9 +290,9 @@ install-ollama:
 download-ollama-models:
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "{{CYAN}}Downloading local models :...{{NC}}"
-    echo "{{YELLOW}}Downloading LLM model : {{OLLAMA_MODEL_NAME}}...{{NC}}"
-    echo "{{YELLOW}}Downloading Embedding model :  {{OLLAMA_EMBEDDING_MODEL_NAME}} ...{{NC}}"
+    echo "{{ CYAN }}Downloading local models :...{{ NC }}"
+    echo "{{ YELLOW }}Downloading LLM model : {{ OLLAMA_MODEL_NAME }}...{{ NC }}"
+    echo "{{ YELLOW }}Downloading Embedding model :  {{ OLLAMA_EMBEDDING_MODEL_NAME }} ...{{ NC }}"
     command -v ollama >/dev/null 2>&1 || { echo "Run just install-ollama first."; exit 1; }
     log=$(mktemp)
     pid=
@@ -301,25 +306,25 @@ download-ollama-models:
         fi
         sleep 2
         if [ "$i" -eq 30 ]; then
-            echo "{{RED}}Ollama did not become ready in time{{NC}}"
+            echo "{{ RED }}Ollama did not become ready in time{{ NC }}"
             cat "$log" || true
             exit 1
         fi
     done
-    ollama show "{{OLLAMA_EMBEDDING_MODEL_NAME}}" >/dev/null 2>&1 || ollama pull "{{OLLAMA_EMBEDDING_MODEL_NAME}}"
-    ollama show "{{OLLAMA_MODEL_NAME}}" >/dev/null 2>&1 || ollama pull "{{OLLAMA_MODEL_NAME}}"
+    ollama show "{{ OLLAMA_EMBEDDING_MODEL_NAME }}" >/dev/null 2>&1 || ollama pull "{{ OLLAMA_EMBEDDING_MODEL_NAME }}"
+    ollama show "{{ OLLAMA_MODEL_NAME }}" >/dev/null 2>&1 || ollama pull "{{ OLLAMA_MODEL_NAME }}"
 
-# Start the Ollama server (installs Ollama first if needed)
+# Start Ollama server
 [group('ollama')]
 run-ollama: install-ollama
-    @echo "{{CYAN}}Running ollama...{{NC}}"
+    @echo "{{ CYAN }}Running ollama...{{ NC }}"
     ollama serve
 
-# Run Ollama chat with the default model (installs Ollama first if needed)
+# Run Ollama chat with default model
 [group('ollama')]
 chat-ollama: install-ollama
-    @echo "{{CYAN}}Running ollama...{{NC}}"
-    ollama run {{OLLAMA_MODEL_NAME}}
+    @echo "{{ CYAN }}Running ollama...{{ NC }}"
+    ollama run {{ OLLAMA_MODEL_NAME }}
 
 # ============================================================================
 # Tests
@@ -329,17 +334,17 @@ chat-ollama: install-ollama
 [group('test')]
 test-local: test-unit test-component
 
-# Run every software suite: self-contained tests, then real-service integration (takes no arguments)
+# Run every software suite: self-contained tests, then parallel real-service integration
 [group('test')]
 test-all: test-local test-integration
 
-# Run settings and isolated logic tests: `just test-unit [workers=4] [pytest args]`
+# Run settings and isolated logic tests (N=4 workers)
 [group('test')]
 [positional-arguments]
 test-unit workers='4' *args:
     uv run pytest tests/unit/backend tests/unit/tooling -m 'not integration' --numprocesses="$1" "${@:2}"
 
-# Run NiceGUI component/page simulations without a browser or real backend: `just test-component [workers=4] [pytest args]`
+# Run NiceGUI component/page simulations without a browser or real backend
 [group('test')]
 [positional-arguments]
 test-component workers='4' *args:
@@ -347,22 +352,23 @@ test-component workers='4' *args:
 
 # Collect real LLM/Ollama/API integration tests without endpoint probes
 [group('integration')]
+[positional-arguments]
 test-integration-check *args:
-    uv run pytest {{INTEGRATION_PATHS}} -m integration --collect-only -q {{args}}
+    uv run pytest {{ INTEGRATION_PATHS }} -m integration --collect-only -q "$@"
 
-# Run real LLM/Ollama/API tests in parallel (workers=4); requires live services and models
+# Run real LLM/Ollama/API tests in parallel (N=4); requires live services and models
 [group('integration')]
 [positional-arguments]
 test-integration workers='4' *args:
-    uv run python -m pytest -p scripts.integration_results --junitxml=reports/integration.xml -ra {{INTEGRATION_PATHS}} -m integration --numprocesses="$1" "${@:2}"
+    uv run python -m pytest -p scripts.integration_results --junitxml=reports/integration.xml -ra {{ INTEGRATION_PATHS }} -m integration --numprocesses="$1" "${@:2}"
 
-# Run real inference client tests in parallel (workers=4) against INFERENCE_*
+# Run real inference client tests in parallel (N=4) against INFERENCE_*
 [group('integration')]
 [positional-arguments]
 test-integration-llm workers='4' *args:
     uv run python -m pytest -p scripts.integration_results --junitxml=reports/integration.xml -ra tests/integration/test_llm.py -m integration --numprocesses="$1" "${@:2}"
 
-# Run Ollama tests in parallel (workers=4); requires a running server and installed model
+# Run Ollama tests in parallel (N=4); requires a running server and installed model
 [group('integration')]
 [positional-arguments]
 test-integration-ollama workers='4' *args:
@@ -373,39 +379,41 @@ test-integration-ollama workers='4' *args:
 test-smoke-ollama:
     #!/usr/bin/env bash
     set -euo pipefail
-    curl --fail-with-body --show-error --silent --max-time 180 -X POST http://localhost:11434/api/chat -H 'Content-Type: application/json' -d '{"model": "{{OLLAMA_MODEL_NAME}}", "messages": [{"role": "user", "content": "Reply with only hello."}], "stream": false, "think": false, "options": {"num_predict": 16}}'
+    curl --fail-with-body --show-error --silent --max-time 180 -X POST http://localhost:11434/api/chat -H 'Content-Type: application/json' -d '{"model": "{{ OLLAMA_MODEL_NAME }}", "messages": [{"role": "user", "content": "Reply with only hello."}], "stream": false, "think": false, "options": {"num_predict": 16}}'
 
 # Run the CUDA hardware check explicitly (requires a CUDA device)
 [group('smoke')]
+[positional-arguments]
 test-hardware-cuda *args:
-    uv run pytest tests/hardware/test_cuda.py -m hardware {{args}}
+    uv run pytest tests/hardware/test_cuda.py -m hardware "$@"
 
 # ============================================================================
 # Clean
 # ============================================================================
 
-# Remove all unused uv cache entries
+# Removes all unused cache entries
 [group('clean')]
 prune-uv:
-    @echo "{{CYAN}}=========> Prune uv cache...{{NC}}"
+    @echo "{{ CYAN }}=========> Prune uv cache...{{ NC }}"
     uv cache prune
+    @echo "{{ GREEN }}prune-uv complete{{ NC }}"
 
-# Remove all uv cache entries
+# Removes all cache entries from the cache directory
 [group('clean')]
 clean-uv-cache:
-    @echo "{{CYAN}}=========> Cleaning uv cache...{{NC}}"
+    @echo "{{ CYAN }}=========> Cleaning uv cache...{{ NC }}"
     uv cache clean
+    @echo "{{ GREEN }}clean-uv-cache complete{{ NC }}"
 
 # Clean up cache and temp files
 [group('clean')]
 clean: clean-uv-cache
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "{{CYAN}}Cleaning up...{{NC}}"
-    rm -rf .pytest_cache
-    rm -rf .ruff_cache
-    rm -rf __pycache__
+    echo "{{ CYAN }}Cleaning up...{{ NC }}"
+    rm -rf .pytest_cache .ruff_cache __pycache__
     find . -type d -name "__pycache__" -exec rm -rf {} +
+    echo "{{ GREEN }}clean complete{{ NC }}"
 
 # ============================================================================
 # CI (local GitHub Actions via act)
@@ -414,26 +422,28 @@ clean: clean-uv-cache
 # Install GitHub Actions act for local testing
 [group('ci')]
 install-act:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    echo "{{CYAN}}=========> Installing github actions act to test locally{{NC}}"
+    @echo "{{ CYAN }}=========> Installing github actions act to test locally{{ NC }}"
     curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/nektos/act/master/install.sh | bash
-    echo "{{YELLOW}}Github act version is :{{NC}}"
+    @echo "{{ YELLOW }}Github act version is :{{ NC }}"
     ./bin/act --version
+    @echo "{{ GREEN }}install-act complete{{ NC }}"
 
-# Run GitHub Actions locally
+# Run Github Actions locally
 [group('ci')]
 act: install-act
-    @echo "{{CYAN}}Running Github Actions locally...{{NC}}"
+    @echo "{{ CYAN }}Running Github Actions locally...{{ NC }}"
     ./bin/act --env-file .env
+    @echo "{{ GREEN }}act complete{{ NC }}"
 
-# Clear GitHub act local caches
+# Clear GitHub local caches
 [group('ci')]
 clear_ci_cache:
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "{{CYAN}}Clearing CI cache...{{NC}}"
+    echo "{{ CYAN }}Clearing CI cache...{{ NC }}"
+    echo "{{ YELLOW }}Clearing Github ACT local cache...{{ NC }}"
     rm -rf ~/.cache/act ~/.cache/actcache
+    echo "{{ GREEN }}clear_ci_cache complete{{ NC }}"
 
 alias clear-ci-cache := clear_ci_cache
 
@@ -446,24 +456,26 @@ alias clear-ci-cache := clear_ci_cache
 build-package:
     #!/usr/bin/env bash
     set -euo pipefail
-    echo "{{CYAN}}Building Python packages...{{NC}}"
+    echo "{{ CYAN }}Building Python packages...{{ NC }}"
     mkdir -p dist
     rm -f dist/*.whl dist/*.tar.gz
-    for project in {{PACKAGE_PROJECTS}}; do uv build --out-dir dist "$project"; done
-    uv run --no-sync python scripts/release_artifacts.py files {{PACKAGE_PROJECTS}}
-    echo "{{GREEN}}build-package complete{{NC}}"
+    for project in {{ PACKAGE_PROJECTS }}; do uv build --out-dir dist "$project"; done
+    uv run --no-sync python scripts/release_artifacts.py files {{ PACKAGE_PROJECTS }}
+    echo "{{ GREEN }}build-package complete{{ NC }}"
 
 # Serve documentation locally (requires install-dev or install-tools)
 [group('docs')]
 deploy-doc-local:
-    @echo "{{CYAN}}Deploying documentation locally...{{NC}}"
+    @echo "{{ CYAN }}Deploying documentation locally...{{ NC }}"
     uv run --no-sync properdocs serve
+    @echo "{{ GREEN }}deploy-doc-local complete{{ NC }}"
 
-# Build and deploy documentation to GitHub Pages (enable Pages on the gh-pages branch in the GitHub settings)
+# Build and deploy documentation to GitHub Pages
 [group('docs')]
 deploy-doc-gh:
-    @echo "{{CYAN}}Deploying documentation in github actions..{{NC}}"
+    @echo "{{ CYAN }}Deploying documentation in github actions..{{ NC }}"
     uv run --no-sync properdocs gh-deploy --strict
+    @echo "{{ GREEN }}deploy-doc-gh complete{{ NC }}"
 
 # Build strict documentation without starting a server
 [group('docs')]
@@ -560,15 +572,16 @@ release-version:
 [group('release')]
 release-assets:
     #!/usr/bin/env bash
-    set -eo pipefail
-    tag=$(uv run --no-sync python scripts/release_artifacts.py tag) || exit 1
-    files=$(uv run --no-sync python scripts/release_artifacts.py files {{PACKAGE_PROJECTS}}) || exit 1
+    set -euo pipefail
+    tag=$(uv run --no-sync python scripts/release_artifacts.py tag)
+    files=$(uv run --no-sync python scripts/release_artifacts.py files {{ PACKAGE_PROJECTS }})
     if [ "$(git rev-parse -q --verify "refs/tags/$tag^{commit}")" != "$(git rev-parse HEAD)" ]; then
-        echo "$tag must point at HEAD before uploading its artifacts" >&2; exit 1
+        echo "$tag must point at HEAD before uploading its artifacts" >&2
+        exit 1
     fi
     if ! gh release view "$tag" >/dev/null 2>&1; then
         case "$tag" in *-*) pre="--prerelease" ;; *) pre="" ;; esac
-        gh release create "$tag" --verify-tag --title "$tag" --generate-notes $pre || exit 1
+        gh release create "$tag" --verify-tag --title "$tag" --generate-notes $pre
     fi
     gh release upload "$tag" $files --clobber
 
@@ -576,12 +589,11 @@ release-assets:
 [group('release')]
 release:
     #!/usr/bin/env bash
-    set -eo pipefail
+    set -euo pipefail
     just release-version
-    tag=$(uv run --no-sync python scripts/release_artifacts.py tag) || exit 1
+    tag=$(uv run --no-sync python scripts/release_artifacts.py tag)
     if [ "$(git rev-parse -q --verify "refs/tags/$tag^{commit}" 2>/dev/null)" != "$(git rev-parse HEAD)" ]; then
         echo "Nothing released: stopping"; exit 0
     fi
-    uv run --no-sync python scripts/release_artifacts.py files {{PACKAGE_PROJECTS}} >/dev/null 2>&1 || \
-        just build-package || exit 1
+    uv run --no-sync python scripts/release_artifacts.py files {{ PACKAGE_PROJECTS }} >/dev/null 2>&1 || just build-package
     just release-assets
