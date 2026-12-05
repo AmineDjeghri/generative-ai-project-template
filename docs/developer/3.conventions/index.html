@@ -815,14 +815,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../6.fork/" class="md-nav__link">
+      <a href="../6.use-template/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    6. Fork
+    6. Use this template
   
 
     
@@ -1700,7 +1700,7 @@
 <p>The rules every change follows.</p>
 <h2 id="code">Code<a class="headerlink" href="#code" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Use the <code>make</code> targets (<code>make help</code>): CI runs the same ones.</li>
+<li>Use the <code>just</code> targets (<code>just help</code>): CI runs the same ones.</li>
 <li>Docstrings on public functions and classes (Google style): they generate the API reference.</li>
 <li>Settings come from <code>backend_settings.py</code> / <code>frontend_settings.py</code> (pydantic-settings, <code>.env</code>),
   never <code>os.environ</code> scattered in the code. Secrets are <code>SecretStr</code>.</li>
@@ -1729,7 +1729,7 @@ raising is fine only when a loop must go on after one failure.</p>
 <li>Comment on (or create) the issue and wait to be assigned.</li>
 <li>Branch off <code>dev</code>: <code>feature/&lt;name&gt;</code> or <code>bugfix/&lt;name&gt;</code>. Stay up to date with <code>git merge dev</code>
    (branch already pushed) or <code>git rebase dev</code> (local only).</li>
-<li>Run <code>make check</code> (<a href="../4.testing/">4. Testing</a>), then open a pull request to <code>dev</code>. Its <strong>title</strong>
+<li>Run <code>just check</code> (<a href="../4.testing/">4. Testing</a>), then open a pull request to <code>dev</code>. Its <strong>title</strong>
    follows the commit convention below: it becomes the squash commit and decides the version.</li>
 <li>When <code>dev</code> is ready, a pull request <code>dev</code> → <code>main</code> releases it.</li>
 <li>After a release, merge <code>main</code> back into <code>dev</code> (merge commit, direct push). On conflicts on
@@ -1837,7 +1837,7 @@ most routine updates have a 7-day cooldown; security fixes are not grouped and o
 pins runtime dependencies, including existing ranges; <code>uv.lock</code> makes builds reproducible. Review every
 Renovate pull request; a dependency dashboard issue lists the pending ones.</p>
 <ol>
-<li>CI runs <code>make test-all</code> on one Python version, <code>UV_PYTHON</code> in <code>.github/workflows/quality-and-tests.yml</code>.</li>
+<li>CI runs <code>just test-all</code> on one Python version, <code>UV_PYTHON</code> in <code>.github/workflows/quality-and-tests.yml</code>.</li>
 <li>Renovate widens the Python range only after dependency dashboard approval, in one <code>python runtime</code>
    pull request with the Docker base image. Review the interpreter before merging. The exact CI Python
    (<code>UV_PYTHON</code> in the quality workflow) is not tracked: update it by hand in that pull request.</li>

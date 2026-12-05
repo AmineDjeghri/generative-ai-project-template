@@ -56,9 +56,8 @@ def test_local_ollama_checks_models_and_installation(monkeypatch):
     )
 
 
-def test_make_preflight_failure_prevents_startup(tmp_path):
-    shutil.copyfile(ROOT / "Makefile", tmp_path / "Makefile")
-    shutil.copytree(ROOT / "makefiles", tmp_path / "makefiles")
+def test_just_preflight_failure_prevents_startup(tmp_path):
+    shutil.copyfile(ROOT / "justfile", tmp_path / "justfile")
     (tmp_path / "scripts").mkdir()
     shutil.copyfile(ROOT / "scripts/check_config.py", tmp_path / "scripts/check_config.py")
     (tmp_path / ".env").write_text(
@@ -91,9 +90,11 @@ def test_make_preflight_failure_prevents_startup(tmp_path):
     environment.update(
         PATH=f"{tmp_path}:{os.environ['PATH']}", TEST_PYTHON=sys.executable, CALLS=str(calls)
     )
+    just = shutil.which("just")
+    assert just, "just must be installed to test the startup recipes"
     for target in ("run", "run-with-ollama", "docker-compose", "docker-compose-cuda"):
         result = subprocess.run(
-            ["make", target, f"UV={executable}"],
+            [just, target],
             cwd=tmp_path,
             env=environment,
             capture_output=True,

@@ -804,14 +804,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../6.fork/" class="md-nav__link">
+      <a href="../6.use-template/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    6. Fork
+    6. Use this template
   
 
     
@@ -1678,12 +1678,12 @@
 <p>Run offline tests during development and real model integration before a pull request.</p>
 <h2 id="before-a-pull-request">Before a pull request<a class="headerlink" href="#before-a-pull-request" title="Permanent link">&para;</a></h2>
 <p>Complete <a href="../1.setup/">setup</a>, then run the three checks:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>make<span class="w"> </span>pre-commit<span class="w">   </span><span class="c1"># static checks and hooks</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>make<span class="w"> </span>test-all<span class="w">     </span><span class="c1"># tests, including real model requests</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>make<span class="w"> </span>docs-build<span class="w">   </span><span class="c1"># strict documentation build</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>just<span class="w"> </span>pre-commit<span class="w">   </span><span class="c1"># static checks and hooks</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>just<span class="w"> </span>test-all<span class="w">     </span><span class="c1"># tests, including real model requests</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>just<span class="w"> </span>docs-build<span class="w">   </span><span class="c1"># strict documentation build</span>
 </span></code></pre></div>
-<p><code>make check</code> runs all three at once (and first warns if the Git hooks are missing):</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>make<span class="w"> </span>check
+<p><code>just check</code> runs all three at once (and first warns if the Git hooks are missing):</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>just<span class="w"> </span>check
 </span></code></pre></div>
 <p><code>test-all</code> runs the unit/NiceGUI component tests, then live LLM, Ollama and API-to-model tests.</p>
 <p>The full integration gate requires <code>INFERENCE_*</code> configured for a running Ollama service
@@ -1701,65 +1701,65 @@ Report unavailable integration as incomplete; collection or offline tests do not
 </thead>
 <tbody>
 <tr>
-<td><code>make check</code></td>
+<td><code>just check</code></td>
 <td><code>pre-commit-status</code>, <code>pre-commit</code>, <code>test-all</code> and <code>docs-build</code></td>
 </tr>
 <tr>
-<td><code>make test-local</code></td>
+<td><code>just test-local</code></td>
 <td>Offline unit and NiceGUI component/page simulations</td>
 </tr>
 <tr>
-<td><code>make test-unit</code></td>
+<td><code>just test-unit</code></td>
 <td>Settings, logic and tooling tests</td>
 </tr>
 <tr>
-<td><code>make test-component</code></td>
+<td><code>just test-component</code></td>
 <td>NiceGUI simulations without a browser or real backend</td>
 </tr>
 <tr>
-<td><code>make test-all</code></td>
+<td><code>just test-all</code></td>
 <td>Every software suite, including live integration</td>
 </tr>
 <tr>
-<td><code>make test-integration-check</code></td>
+<td><code>just test-integration-check</code></td>
 <td>Credential-free collection; no endpoint probes</td>
 </tr>
 <tr>
-<td><code>make test-integration</code></td>
+<td><code>just test-integration</code></td>
 <td>Real LLM, Ollama and API tests</td>
 </tr>
 <tr>
-<td><code>make test-integration-llm</code> / <code>make test-integration-ollama</code></td>
+<td><code>just test-integration-llm</code> / <code>just test-integration-ollama</code></td>
 <td>Selected live provider suites</td>
 </tr>
 <tr>
-<td><code>make test-smoke-ollama</code></td>
+<td><code>just test-smoke-ollama</code></td>
 <td>Bounded model warmup/connectivity request</td>
 </tr>
 <tr>
-<td><code>make test-hardware-cuda</code></td>
+<td><code>just test-hardware-cuda</code></td>
 <td>GPU check; optional CUDA PyTorch install required</td>
 </tr>
 <tr>
-<td><code>make pre-commit</code></td>
-<td>Static hooks and strict docs; <code>FILES="path/a path/b"</code> selects files</td>
+<td><code>just pre-commit</code></td>
+<td>Static hooks and strict docs; <code>--files path/a path/b</code> selects files</td>
 </tr>
 <tr>
-<td><code>make pre-commit-status</code></td>
+<td><code>just pre-commit-status</code></td>
 <td>Warn when the Git hooks are not installed</td>
 </tr>
 <tr>
-<td><code>make docs-build</code></td>
+<td><code>just docs-build</code></td>
 <td>Strict docs build only</td>
 </tr>
 <tr>
-<td><code>make build-package</code></td>
+<td><code>just build-package</code></td>
 <td>Verify the backend/frontend wheel and sdist sets</td>
 </tr>
 </tbody>
 </table>
-<p>Tests use <code>N=4</code> workers by default; reduce <code>N</code> for rate limits or use <code>N=0</code> for serial diagnostics.
-Focused targets accept <code>ARGS</code> filters; <code>test-all</code> rejects them.
+<p>Tests use 4 workers by default; pass a different count first (<code>just test-unit 2</code>), or <code>0</code> for serial diagnostics.
+Focused recipes accept extra pytest arguments after the worker count (<code>just test-unit 4 -k name</code>); <code>test-all</code> rejects them.
 Plain pytest selects offline suites. Coverage instrumentation is not configured;
 UI simulations and synthetic artifacts do not prove a browser, container or installed wheel works.</p>
 <h2 id="writing-tests">Writing tests<a class="headerlink" href="#writing-tests" title="Permanent link">&para;</a></h2>
@@ -1807,9 +1807,9 @@ are included in <code>integration-results</code>. Summaries report failures even
 <h2 id="static-and-documentation-hooks">Static and documentation hooks<a class="headerlink" href="#static-and-documentation-hooks" title="Permanent link">&para;</a></h2>
 <p>Hooks check formatting and lint (Ruff), syntax and whitespace, secrets, Markdown and spelling, the
 lockfile and the strict docs build, workflow syntax (actionlint) and workflow security (zizmor). Commitizen runs only at the commit-msg stage.
-<code>make install-dev</code> installs the Git hooks in a checkout (not in CI or Docker); run
-<code>make pre-commit-install</code> if that step failed, and <code>make pre-commit-status</code> (part of <code>make check</code>) warns
-when they are missing. <code>make pre-commit</code> only runs the hooks and never installs them.
+<code>just install-dev</code> installs the Git hooks in a checkout (not in CI or Docker); run
+<code>just pre-commit-install</code> if that step failed, and <code>just pre-commit-status</code> (part of <code>just check</code>) warns
+when they are missing. <code>just pre-commit</code> only runs the hooks and never installs them.
 See <code>.pre-commit-config.yaml</code> for the full list; pip-audit, bandit and markdown-link-check are disabled. <code>.github/zizmor.yml</code> holds the one
 zizmor exception: the release workflow's checkouts keep their credentials because they push.</p>
 <p>Image, Compose and runtime checks remain separate from software validation.</p>

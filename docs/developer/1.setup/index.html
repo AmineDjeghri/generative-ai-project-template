@@ -633,6 +633,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#install-just" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install just
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#install" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -848,14 +859,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../6.fork/" class="md-nav__link">
+      <a href="../6.use-template/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    6. Fork
+    6. Use this template
   
 
     
@@ -1649,6 +1660,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#install-just" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install just
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#install" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1765,32 +1787,38 @@
 <h1 id="1-setup">1. Setup<a class="headerlink" href="#1-setup" title="Permanent link">&para;</a></h1>
 <p>Install the workspace and run it with your chosen model provider.</p>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
-<p>Make, Bash, Git and uv on Ubuntu 22.04+ or macOS. uv provisions the Python version set by
-<code>requires-python</code> in <code>pyproject.toml</code>; run <code>make install-uv</code> if uv is missing. Docker/Compose
+<p><a href="https://just.systems">just</a>, Bash, Git and uv on Ubuntu 22.04+ or macOS. uv provisions the Python version set by
+<code>requires-python</code> in <code>pyproject.toml</code>. Docker/Compose
 2.24+ is optional; GPU Compose requires NVIDIA drivers.</p>
+<h2 id="install-just">Install just<a class="headerlink" href="#install-just" title="Permanent link">&para;</a></h2>
+<p>The commands below use <a href="https://just.systems">just</a>, a command runner (<code>just --list</code> shows every recipe). Install it once:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>rust-just<span class="w">   </span><span class="c1"># or: pip install rust-just | brew install just | winget install --id Casey.Just --exact | cargo install just</span>
+</span></code></pre></div>
+<p>uv itself: <a href="https://docs.astral.sh/uv/getting-started/installation/">https://docs.astral.sh/uv/getting-started/installation/</a>. If you installed just another way, <code>just install-uv</code> installs uv.
+To try a recipe without installing anything: <code>uv tool run --from rust-just just &lt;recipe&gt;</code>.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/AmineDjeghri/generative-ai-project-template.git
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>generative-ai-project-template
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>make<span class="w"> </span>install-dev
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/AmineDjeghri/generative-ai-project-template.git
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">cd</span><span class="w"> </span>generative-ai-project-template
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>just<span class="w"> </span>install-dev
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env
 </span></code></pre></div>
 <p>This installs backend, frontend and dev/docs tools, without PyTorch, and, in a Git checkout, the Git hooks.
 Configure <code>INFERENCE_*</code> and <code>EMBEDDINGS_*</code> in <code>.env</code> using your provider's
 <a href="https://docs.litellm.ai/docs/providers">LiteLLM model names</a>.</p>
 <p>For full checks, configure the <a href="../4.testing/#before-a-pull-request">integration prerequisites</a>, then run:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>make<span class="w"> </span>pre-commit<span class="w">   </span><span class="c1"># static checks and hooks</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>make<span class="w"> </span>test-all<span class="w">     </span><span class="c1"># tests, including real model requests</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>make<span class="w"> </span>docs-build<span class="w">   </span><span class="c1"># strict documentation build</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>just<span class="w"> </span>pre-commit<span class="w">   </span><span class="c1"># static checks and hooks</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>just<span class="w"> </span>test-all<span class="w">     </span><span class="c1"># tests, including real model requests</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>just<span class="w"> </span>docs-build<span class="w">   </span><span class="c1"># strict documentation build</span>
 </span></code></pre></div>
-<p><code>make check</code> runs all three at once (and first warns if the Git hooks are missing).
-Use <code>make test-local</code> for offline diagnostics.</p>
+<p><code>just check</code> runs all three at once (and first warns if the Git hooks are missing).
+Use <code>just test-local</code> for offline diagnostics.</p>
 <h2 id="run">Run<a class="headerlink" href="#run" title="Permanent link">&para;</a></h2>
 <p>For a cloud provider, remote Ollama or an already managed model server:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>make<span class="w"> </span>run
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>just<span class="w"> </span>run
 </span></code></pre></div>
 <p>For local Ollama:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>install-ollama
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>make<span class="w"> </span>run-with-ollama
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>just<span class="w"> </span>install-ollama
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>just<span class="w"> </span>run-with-ollama
 </span></code></pre></div>
 <p>The local command starts/reuses Ollama and downloads missing models before starting the app.
 Keep <code>OLLAMA_MODEL_NAME</code> and <code>OLLAMA_EMBEDDING_MODEL_NAME</code> consistent with the <code>.env</code> deployment names.</p>
@@ -1811,20 +1839,20 @@ Keep <code>OLLAMA_MODEL_NAME</code> and <code>OLLAMA_EMBEDDING_MODEL_NAME</code>
 <td>Backend API docs</td>
 </tr>
 <tr>
-<td><code>make run-backend</code> / <code>make run-frontend</code></td>
+<td><code>just run-backend</code> / <code>just run-frontend</code></td>
 <td>Start either side separately</td>
 </tr>
 <tr>
-<td><code>make run-frontend-backend</code></td>
+<td><code>just run-frontend-backend</code></td>
 <td>Start both without provider preparation</td>
 </tr>
 </tbody>
 </table>
 <h2 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>make<span class="w"> </span>docker-compose
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>just<span class="w"> </span>docker-compose
 </span></code></pre></div>
-<p>Use <code>make docker-compose-cuda</code> for NVIDIA GPU access. After source changes, run
-<code>make docker-compose-rebuild</code> or <code>make docker-compose-cuda-rebuild</code>.
+<p>Use <code>just docker-compose-cuda</code> for NVIDIA GPU access. After source changes, run
+<code>just docker-compose-rebuild</code> or <code>just docker-compose-cuda-rebuild</code>.
 For bundled Ollama, <code>.env</code> provider URLs must use <code>http://ollama:11434</code>;
 native execution uses <code>http://localhost:11434</code>. Preflight checks URLs and Docker access without rewriting them.
 Wait for model provisioning and backend readiness. Direct <code>docker compose up</code> bypasses preflight.</p>
@@ -1877,7 +1905,7 @@ The chat deadline includes retries; HTTPX timeouts apply per network operation.<
 </table>
 <p>Timeouts must be positive and attempts at least one. Compose forwards all six settings.</p>
 <h2 id="documentation-site">Documentation site<a class="headerlink" href="#documentation-site" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>make<span class="w"> </span>deploy-doc-local
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>just<span class="w"> </span>deploy-doc-local
 </span></code></pre></div>
 <h2 id="everyday-commands">Everyday commands<a class="headerlink" href="#everyday-commands" title="Permanent link">&para;</a></h2>
 <table>
@@ -1889,31 +1917,31 @@ The chat deadline includes retries; HTTPX timeouts apply per network operation.<
 </thead>
 <tbody>
 <tr>
-<td><code>make check</code></td>
+<td><code>just check</code></td>
 <td>The full local gate before a pull request</td>
 </tr>
 <tr>
-<td><code>make test-local</code></td>
+<td><code>just test-local</code></td>
 <td>Self-contained tests only</td>
 </tr>
 <tr>
-<td><code>make pre-commit</code></td>
-<td>Run the static hooks; <code>FILES="path/a path/b"</code> limits them to files</td>
+<td><code>just pre-commit</code></td>
+<td>Run the static hooks; <code>just pre-commit --files path/a path/b</code> limits them to files</td>
 </tr>
 <tr>
-<td><code>make docs-build</code></td>
+<td><code>just docs-build</code></td>
 <td>Strict documentation build</td>
 </tr>
 <tr>
-<td><code>make deploy-doc-local</code></td>
+<td><code>just deploy-doc-local</code></td>
 <td>Preview the documentation site</td>
 </tr>
 <tr>
-<td><code>make clean</code></td>
+<td><code>just clean</code></td>
 <td>Remove caches and temporary files</td>
 </tr>
 <tr>
-<td><code>make help</code></td>
+<td><code>just help</code></td>
 <td>List all targets</td>
 </tr>
 </tbody>
@@ -1928,35 +1956,35 @@ The chat deadline includes retries; HTTPX timeouts apply per network operation.<
 </thead>
 <tbody>
 <tr>
-<td><code>make install-prod</code> / <code>make install-prod-cuda</code></td>
+<td><code>just install-prod</code> / <code>just install-prod-cuda</code></td>
 <td>Production dependencies only</td>
 </tr>
 <tr>
-<td><code>make install-tools</code></td>
+<td><code>just install-tools</code></td>
 <td>Quality and docs tools without the application dependencies</td>
 </tr>
 <tr>
-<td><code>make install-release</code></td>
+<td><code>just install-release</code></td>
 <td>Packaging and release tools without the application dependencies</td>
 </tr>
 <tr>
-<td><code>make update-uv</code></td>
+<td><code>just update-uv</code></td>
 <td>Update an existing uv installation</td>
 </tr>
 <tr>
-<td><code>make act</code></td>
-<td>Run GitHub Actions locally (<code>make install-act</code> first; needs Docker and <code>.env</code>)</td>
+<td><code>just act</code></td>
+<td>Run GitHub Actions locally (<code>just install-act</code> first; needs Docker and <code>.env</code>)</td>
 </tr>
 <tr>
-<td><code>make install-dev-cpu</code> / <code>make install-dev-cuda</code></td>
+<td><code>just install-dev-cpu</code> / <code>just install-dev-cuda</code></td>
 <td>Optional Python PyTorch development; does not accelerate Ollama</td>
 </tr>
 <tr>
-<td><code>make install-backend</code> / <code>make install-backend-cuda</code></td>
+<td><code>just install-backend</code> / <code>just install-backend-cuda</code></td>
 <td>Backend only</td>
 </tr>
 <tr>
-<td><code>make install-frontend</code></td>
+<td><code>just install-frontend</code></td>
 <td>Frontend only</td>
 </tr>
 </tbody>
@@ -1967,7 +1995,7 @@ The chat deadline includes retries; HTTPX timeouts apply per network operation.<
 Follow <code>.editorconfig</code> for formatting.
 Agent rules live in <code>AGENTS.md</code>; <code>CLAUDE.md</code> links to it for Claude Code.
 Edit <code>AGENTS.md</code> to update the shared instructions.</p>
-<p><code>make help</code> lists all targets. Next: <a href="../3.conventions/">Conventions</a> and <a href="../4.testing/">Testing</a>.</p>
+<p><code>just help</code> lists all targets. Next: <a href="../3.conventions/">Conventions</a> and <a href="../4.testing/">Testing</a>.</p>
 
 
 

@@ -700,14 +700,14 @@
   
   
     <li class="md-nav__item">
-      <a href="docs/developer/6.fork/" class="md-nav__link">
+      <a href="docs/developer/6.use-template/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    6. Fork
+    6. Use this template
   
 
     
@@ -1567,18 +1567,18 @@ or cloud models through LiteLLM. Includes uv workspace tooling, tests,
 Docker Compose and GitHub releases.</p>
 <p><img src="docs/images/frontend_img.png" alt="Frontend screenshot" width="500" /></p>
 <h2 id="get-started">Get started<a class="headerlink" href="#get-started" title="Permanent link">&para;</a></h2>
-<p>Requires Make, Bash, Git and uv. uv provisions the Python version set by <code>requires-python</code> in
+<p>Requires <a href="https://just.systems">just</a> (<code>uv tool install rust-just</code>), Bash, Git and uv. uv provisions the Python version set by <code>requires-python</code> in
 <code>pyproject.toml</code>.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/AmineDjeghri/generative-ai-project-template.git
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>generative-ai-project-template
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>make<span class="w"> </span>install-dev
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>just<span class="w"> </span>install-dev
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env
 </span></code></pre></div>
 <p>Configure <code>INFERENCE_*</code> and <code>EMBEDDINGS_*</code> in <code>.env</code> for your model provider, then start the app:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>make<span class="w"> </span>run
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>just<span class="w"> </span>run
 </span></code></pre></div>
 <p>Open the frontend at <a href="http://localhost:8080">http://localhost:8080</a> or backend API docs at <a href="http://localhost:8000/docs">http://localhost:8000/docs</a>.
-For local Ollama, install it with <code>make install-ollama</code>, then use <code>make run-with-ollama</code>
+For local Ollama, install it with <code>just install-ollama</code>, then use <code>just run-with-ollama</code>
 to prepare the models and start both services.</p>
 <h2 id="other-ways-to-run">Other ways to run<a class="headerlink" href="#other-ways-to-run" title="Permanent link">&para;</a></h2>
 <table>
@@ -1590,19 +1590,19 @@ to prepare the models and start both services.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>make docker-compose</code></td>
+<td><code>just docker-compose</code></td>
 <td>Backend, frontend and Ollama in containers; Compose 2.24+</td>
 </tr>
 <tr>
-<td><code>make docker-compose-cuda</code></td>
+<td><code>just docker-compose-cuda</code></td>
 <td>Same stack with GPU access for Ollama; NVIDIA drivers required</td>
 </tr>
 <tr>
-<td><code>make docker-compose-rebuild</code></td>
+<td><code>just docker-compose-rebuild</code></td>
 <td>Rebuild containers after source changes</td>
 </tr>
 <tr>
-<td><code>make run-backend</code> / <code>make run-frontend</code></td>
+<td><code>just run-backend</code> / <code>just run-frontend</code></td>
 <td>Start either application separately</td>
 </tr>
 </tbody>
@@ -1610,10 +1610,10 @@ to prepare the models and start both services.</p>
 <p>Python PyTorch extras are optional for model development; Ollama inference runs outside Python.
 See <a href="docs/developer/1.setup/">Setup</a> for provider URLs, CUDA variants and timeouts.</p>
 <h2 id="develop">Develop<a class="headerlink" href="#develop" title="Permanent link">&para;</a></h2>
-<p><code>make install-dev</code> installs the Git hooks in a checkout; <code>make pre-commit-install</code> reinstalls them.
-For offline work, run <code>make test-local</code>; before a PR, configure the integration services and run
-<code>make check</code>. That includes live LLM/Ollama/API tests; <a href="docs/developer/4.testing/">Testing</a>
-lists the requirements. <code>make help</code> lists all targets.</p>
+<p><code>just install-dev</code> installs the Git hooks in a checkout; <code>just pre-commit-install</code> reinstalls them.
+For offline work, run <code>just test-local</code>; before a PR, configure the integration services and run
+<code>just check</code>. That includes live LLM/Ollama/API tests; <a href="docs/developer/4.testing/">Testing</a>
+lists the requirements. <code>just help</code> lists all targets.</p>
 <table>
 <thead>
 <tr>
@@ -1644,11 +1644,11 @@ lists the requirements. <code>make help</code> lists all targets.</p>
 </tr>
 <tr>
 <td>Start your own project</td>
-<td><a href="https://github.com/aminedjeghri/generative-ai-project-template/generate">Use this template</a> and <a href="docs/developer/6.fork/">rename guide</a></td>
+<td><a href="https://github.com/AmineDjeghri/generative-ai-project-template/generate">Use this template</a> and <a href="docs/developer/6.use-template/">rename guide</a></td>
 </tr>
 </tbody>
 </table>
-<p>Preview documentation with <code>make deploy-doc-local</code>.</p>
+<p>Preview documentation with <code>just deploy-doc-local</code>.</p>
 
 
 

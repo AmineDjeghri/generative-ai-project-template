@@ -804,14 +804,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../6.fork/" class="md-nav__link">
+      <a href="../6.use-template/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    6. Fork
+    6. Use this template
   
 
     
@@ -1695,7 +1695,7 @@
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>tests/integration/      real LLM, Ollama and API-to-model tests
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>tests/hardware/         explicit CUDA checks
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>scripts/                commit parser, release artifact checks and workspace docs generators
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>makefiles/              one .mk per concern, included by Makefile
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>justfile                 all recipes, grouped with [group(...)]
 </span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>docs/developer/         this guide
 </span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>docker-compose.yml      application services and model provisioning
 </span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>docker-compose-cuda.yml GPU override for Ollama
@@ -1730,8 +1730,8 @@
 <td><a href="#add-a-dependency">Add a dependency</a></td>
 </tr>
 <tr>
-<td>a make target</td>
-<td><code>makefiles/&lt;concern&gt;.mk</code> with a <code>## description</code></td>
+<td>a just target</td>
+<td>a recipe in <code>justfile</code> with a <code>#</code> comment</td>
 <td>—</td>
 </tr>
 </tbody>
