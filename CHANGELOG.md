@@ -2,6 +2,20 @@
 
 <!-- version list -->
 
+## v1.1.2 (2026-12-05)
+
+### Bug Fixes
+
+- Consistent justfile recipes, safe argument quoting, install docs (#186)
+  ([#186](https://github.com/AmineDjeghri/generative-ai-project-template/pull/186),
+  [`72505d5`](https://github.com/AmineDjeghri/generative-ai-project-template/commit/72505d58a8302ada2b2dab16704440f7f0fe80b1))
+
+### Documentation
+
+- Update docs
+  ([`79457da`](https://github.com/AmineDjeghri/generative-ai-project-template/commit/79457da6663f61b133cbc58146c26d6c34fb1cd9))
+
+
 ## v1.1.1 (2026-11-22)
 
 ### Bug Fixes
