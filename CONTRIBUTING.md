@@ -2,7 +2,7 @@
 
 1. Follow [Setup](docs/developer/1.setup.md), pick an issue and wait to be assigned.
 2. Branch from `dev`: `feature/<name>` or `bugfix/<name>`.
-3. Update the relevant docs, configure the integration services and run `make check`
+3. Update the relevant docs, configure the integration services and run `just check`
    ([Testing](docs/developer/4.testing.md)). It includes real model requests.
 4. Open a PR to `dev` using a [Conventional Commit title](docs/developer/3.conventions.md#commit-convention).
    PRs are squash-merged; the title determines the version.

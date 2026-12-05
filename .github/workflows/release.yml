@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          ref: ${{ github.ref }} # Make checks this tip against the tested GITHUB_SHA.
+          ref: ${{ github.ref }} # The release recipe checks this tip against the tested GITHUB_SHA.
 
       - uses: $/.github/actions/install-python-deps
         with:
@@ -49,18 +49,18 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GIT_COMMIT_AUTHOR: "github-actions[bot] <github-actions[bot]@users.noreply.github.com>"
-        run: make release-version
+        run: just release-version
 
       - name: Rebuild artifacts when retrying an existing release
         if: steps.version.outputs.tagged == 'true' && steps.version.outputs.released == 'false'
-        run: make build-package
+        run: just build-package
 
       - name: Upload release artifacts
         id: assets
         if: steps.version.outputs.tagged == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: make release-assets
+        run: just release-assets
 
       - name: Report release outcome
         if: always()
@@ -95,4 +95,4 @@ jobs:
         with:
           profile: tools
       - name: Deploy documentation from the release tag
-        run: make deploy-doc-gh
+        run: just deploy-doc-gh

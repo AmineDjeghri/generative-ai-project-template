@@ -23,44 +23,44 @@ Docker Compose and GitHub releases.
 
 ## Get started
 
-Requires Make, Bash, Git and uv. uv provisions the Python version set by `requires-python` in
+Requires [just](https://just.systems) (`uv tool install rust-just`), Bash, Git and uv. uv provisions the Python version set by `requires-python` in
 `pyproject.toml`.
 
 ```bash
 git clone https://github.com/AmineDjeghri/generative-ai-project-template.git
 cd generative-ai-project-template
-make install-dev
+just install-dev
 cp .env.example .env
 ```
 
 Configure `INFERENCE_*` and `EMBEDDINGS_*` in `.env` for your model provider, then start the app:
 
 ```bash
-make run
+just run
 ```
 
 Open the frontend at <http://localhost:8080> or backend API docs at <http://localhost:8000/docs>.
-For local Ollama, install it with `make install-ollama`, then use `make run-with-ollama`
+For local Ollama, install it with `just install-ollama`, then use `just run-with-ollama`
 to prepare the models and start both services.
 
 ## Other ways to run
 
 | Command                                  | Use                                                            |
 |------------------------------------------|----------------------------------------------------------------|
-| `make docker-compose`                    | Backend, frontend and Ollama in containers; Compose 2.24+      |
-| `make docker-compose-cuda`               | Same stack with GPU access for Ollama; NVIDIA drivers required |
-| `make docker-compose-rebuild`            | Rebuild containers after source changes                        |
-| `make run-backend` / `make run-frontend` | Start either application separately                            |
+| `just docker-compose`                    | Backend, frontend and Ollama in containers; Compose 2.24+      |
+| `just docker-compose-cuda`               | Same stack with GPU access for Ollama; NVIDIA drivers required |
+| `just docker-compose-rebuild`            | Rebuild containers after source changes                        |
+| `just run-backend` / `just run-frontend` | Start either application separately                            |
 
 Python PyTorch extras are optional for model development; Ollama inference runs outside Python.
 See [Setup](docs/developer/1.setup.md) for provider URLs, CUDA variants and timeouts.
 
 ## Develop
 
-`make install-dev` installs the Git hooks in a checkout; `make pre-commit-install` reinstalls them.
-For offline work, run `make test-local`; before a PR, configure the integration services and run
-`make check`. That includes live LLM/Ollama/API tests; [Testing](docs/developer/4.testing.md)
-lists the requirements. `make help` lists all targets.
+`just install-dev` installs the Git hooks in a checkout; `just pre-commit-install` reinstalls them.
+For offline work, run `just test-local`; before a PR, configure the integration services and run
+`just check`. That includes live LLM/Ollama/API tests; [Testing](docs/developer/4.testing.md)
+lists the requirements. `just help` lists all targets.
 
 | Task                                 | Guide                                                                                                                                             |
 |--------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -71,4 +71,4 @@ lists the requirements. `make help` lists all targets.
 | Publish or retry a release           | [Release](docs/developer/5.release.md)                                                                                                            |
 | Start your own project               | [Use this template](https://github.com/AmineDjeghri/generative-ai-project-template/generate) and [rename guide](docs/developer/6.use-template.md) |
 
-Preview documentation with `make deploy-doc-local`.
+Preview documentation with `just deploy-doc-local`.

@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           echo "::group::Pre-commit output"
-          make pre-commit
+          just pre-commit
           echo "::endgroup::"
 
   tests:
@@ -60,7 +60,7 @@ jobs:
           fetch-depth: 0
       - uses: $/.github/actions/install-python-deps
       - name: Install the integration service
-        run: make install-ollama
+        run: just install-ollama
       - name: Start dedicated Ollama and provision its model
         shell: bash
         env:
@@ -82,10 +82,10 @@ jobs:
           fi
           ollama pull "$OLLAMA_MODEL_NAME"
       - name: Warm the integration model before starting parallel tests
-        run: make test-smoke-ollama
-      - name: make test-all (unit, component and real LLM/Ollama/API integration)
+        run: just test-smoke-ollama
+      - name: just test-all (unit, component and real LLM/Ollama/API integration)
         id: software
-        run: make test-all
+        run: just test-all
       - name: Report comprehensive validation status
         if: always()
         env:
@@ -94,7 +94,7 @@ jobs:
           if [ "$SOFTWARE_RESULT" = success ]; then
             echo 'Comprehensive software validation passed, including integration execution.' >> "$GITHUB_STEP_SUMMARY"
           else
-            echo 'Full software validation is incomplete: make test-all failed or did not run. A focused/local-only pass is insufficient.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Full software validation is incomplete: just test-all failed or did not run. A focused/local-only pass is insufficient.' >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Stop the dedicated integration service

@@ -1,5 +1,5 @@
 name: Install Python Dependencies
-description: Provision cached uv and install the requested Make dependency profile
+description: Provision cached uv and install the requested just dependency profile
 
 inputs:
   profile:
@@ -16,6 +16,10 @@ runs:
         enable-cache: true
         cache-python: true
         cache-suffix: ${{ inputs.profile }}-${{ env.UV_PYTHON || 'project' }}
+    - name: Set up just
+      uses: extractions/setup-just@f8a3cce218d9f83db3a2ecd90e41ac3de6cdfd9b # v3.1.0
+      with:
+        just-version: '1.59.0'
     - name: Cache pre-commit environments
       if: inputs.profile == 'tools'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -28,6 +32,6 @@ runs:
         INSTALL_PROFILE: ${{ inputs.profile }}
       run: |
         case "$INSTALL_PROFILE" in
-          dev|tools|release) make "install-$INSTALL_PROFILE" UV_SYNC_FLAGS=--locked ;;
+          dev|tools|release) UV_SYNC_FLAGS=--locked just "install-$INSTALL_PROFILE" ;;
           *) echo "Unknown dependency profile: $INSTALL_PROFILE" >&2; exit 1 ;;
         esac
