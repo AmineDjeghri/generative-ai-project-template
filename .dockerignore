@@ -1,11 +1,9 @@
 # Allowlist: only what the images install (secrets and local files stay out)
 *
-!Makefile
+!justfile
 !pyproject.toml
 !uv.lock
 !README.md
-!makefiles/
-!makefiles/**
 !backend/
 !backend/pyproject.toml
 !backend/src/

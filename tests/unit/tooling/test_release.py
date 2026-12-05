@@ -133,7 +133,7 @@ elif command == "gh":
         sys.exit(configuration.get("view_status", 0))
     if arguments[:2] == ["release", "upload"]:
         sys.exit(configuration.get("upload_status", 0))
-elif command == "make":
+elif command == "just":
     sys.exit(configuration.get("build_status", 0) if "build-package" in arguments else 0)
 else:
     raise RuntimeError(f"Unexpected mock executable: {command}")
@@ -148,15 +148,13 @@ def run_release_recipe(tmp_path):
     write_project(tmp_path)
     binary = tmp_path / "bin"
     binary.mkdir()
-    for name in ("git", "uv", "gh", "make"):
+    for name in ("git", "uv", "gh", "just"):
         executable = binary / name
         executable.write_text(f"#!{sys.executable}\n" + MOCK_COMMAND)
         executable.chmod(0o755)
-    source = (ROOT / "makefiles/release.mk").read_text()
-    for name in ("release-version", "release-assets", "release"):
-        source = source.replace(f"\n{name}:", f"\nfixture-{name}:")
-    makefile = tmp_path / "fixture.mk"
-    makefile.write_text(source)
+    shutil.copyfile(ROOT / "justfile", tmp_path / "justfile")
+    just = shutil.which("just")  # the real executable; recipes call the mock `just` from PATH
+    assert just, "just must be installed to test the release recipes"
 
     def run(target="release-version", **configuration):
         confirmation = configuration.pop("confirmation", "yes\n")
@@ -174,19 +172,10 @@ def run_release_recipe(tmp_path):
             "GITHUB_OUTPUT": str(output),
             "RELEASE_TEST_CASE": json.dumps(configuration),
             "RELEASE_TEST_CALLS": str(calls),
+            "PACKAGE_PROJECTS": ".",
         }
         result = subprocess.run(
-            [
-                "/usr/bin/make",
-                "--no-print-directory",
-                "-j4",
-                "-f",
-                str(makefile),
-                f"fixture-{target}",
-                f"UV={binary / 'uv'}",
-                f"MAKE={binary / 'make'}",
-                "PACKAGE_PROJECTS=.",
-            ],
+            [just, target],
             cwd=tmp_path,
             env=env,
             text=True,
@@ -324,7 +313,7 @@ def test_parallel_release_builds_before_upload(run_release_recipe, build_status)
     result, events, _ = run_release_recipe(
         "release", tags={"2.0.0": "tested"}, build_status=build_status
     )
-    commands = [event[-1] for event in events if event[0] == "make"]
+    commands = [event[-1] for event in events if event[0] == "just"]
     assert commands[:2] == ["release-version", "build-package"]
     assert (result.returncode == 0) == (build_status == 0)
     assert ("release-assets" in commands) == (build_status == 0)

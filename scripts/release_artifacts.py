@@ -33,7 +33,7 @@ def release_artifacts(projects: list[Path]) -> list[Path]:
         if len(wheels) != 1 or not wheels[0].is_file() or not sdist.is_file():
             raise ValueError(
                 f"Expected one wheel and one sdist for {name} {package_version}; "
-                "run make build-package"
+                "run just build-package"
             )
         files.extend([wheels[0], sdist])
     return files
