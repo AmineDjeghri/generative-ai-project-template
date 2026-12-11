@@ -2,6 +2,20 @@
 
 <!-- version list -->
 
+## v1.1.3 (2026-12-11)
+
+### Bug Fixes
+
+- **deps**: Update pypi dependency lxml-html-clean to v0.4.7 [security] (#180)
+  ([#180](https://github.com/AmineDjeghri/generative-ai-project-template/pull/180),
+  [`79724dd`](https://github.com/AmineDjeghri/generative-ai-project-template/commit/79724dd8db1cbec003dba3c2b3c0362035f7d5fd))
+
+### Documentation
+
+- Update release flow documentation and add HTML diagram
+  ([`27d2b7d`](https://github.com/AmineDjeghri/generative-ai-project-template/commit/27d2b7db19e68ad8a8d4907c93d37f8059d91cce))
+
+
 ## v1.1.2 (2026-12-05)
 
 ### Bug Fixes
