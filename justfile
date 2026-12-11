@@ -1,9 +1,6 @@
 set shell := ["bash", "-cu"]
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
-# Load this repository's .env only; disable Just's ancestor-file fallback.
 set dotenv-load
-set dotenv-path := ".env"
-set dotenv-filename := ""
 
 # Colors (just built-in constants; they work on every shell, including PowerShell)
 NC := NORMAL
