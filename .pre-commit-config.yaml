@@ -61,7 +61,7 @@ repos:
         exclude: ^CHANGELOG\.md$
 
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v4.20.0
+    rev: v4.20.1
     hooks:
       - id: commitizen
         stages: [commit-msg]
@@ -76,7 +76,7 @@ repos:
         pass_filenames: false
 
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.9
+    rev: 0.13.13
     hooks:
       # Update the uv lockfile
       - id: uv-lock
