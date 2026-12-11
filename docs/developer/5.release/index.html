@@ -1839,23 +1839,7 @@ supplies its automatic token. Never print credentials. A tooling-only environmen
 </ol>
 <p>Never edit a version, the changelog or a tag by hand. All workspace package versions equal the root
 version; tags keep <code>vX.Y.Z-rc.N</code> spelling, Python artifact names use <code>X.Y.ZrcN</code>.</p>
-<pre class="mermaid"><code>flowchart TD
-    PUSH["push to main/dev · dispatch"] --&gt; SKIP{"[skip ci] in&lt;br/&gt;head commit?"}
-    SKIP -- yes --&gt; NONE["nothing runs"]
-    SKIP -- no --&gt; QC["quality-checks&lt;br/&gt;pre-commit + just test-all&lt;br/&gt;(contents: read)"]
-    QC -- fail --&gt; NONE
-    QC -- pass --&gt; VER["just release-version&lt;br/&gt;main/dev · clean tree · in sync&lt;br/&gt;tested-tip check"]
-    VER --&gt; HOOK["build hook&lt;br/&gt;uv lock + just build-package&lt;br/&gt;failure stops everything"]
-    HOOK --&gt; NEW{"new version?"}
-    NEW -- no --&gt; SUM["outcome step: nothing published"]
-    NEW -- yes --&gt; TAG["commit + tag + push&lt;br/&gt;chore(release) [skip ci]&lt;br/&gt;gh release create"]
-    TAG --&gt; RETRY{"release already&lt;br/&gt;complete?"}
-    RETRY -- "retrying" --&gt; BUILD["just build-package"]
-    RETRY -- no --&gt; UP
-    BUILD --&gt; UP["just release-assets&lt;br/&gt;tag at HEAD · wheel+sdist per package&lt;br/&gt;--clobber"]
-    UP --&gt; MAIN{"main?"}
-    MAIN -- "dev (rc)" --&gt; DONE["release candidate published"]
-    MAIN -- yes --&gt; DOCS["docs job: checkout the tag&lt;br/&gt;install tools · just deploy-doc-gh"]</code></pre>
+<p><img alt="On a push or dispatch to main or dev, quality-checks (pre-commit, then tests with Ollama) gates the release job (release-version with its build hook, then release-assets for all packages to the GitHub release); on main only, deploy-doc-gh publishes the docs from the release tag; an outcome step reports the result." src="../../images/release-flow.png" /></p>
 <h2 id="automatic-release-ci">Automatic release (CI)<a class="headerlink" href="#automatic-release-ci" title="Permanent link">&para;</a></h2>
 <p><code>release.yml</code> runs on every push to <code>main</code> or <code>dev</code>, and on manual dispatch:</p>
 <table>

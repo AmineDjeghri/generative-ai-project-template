@@ -145,6 +145,7 @@ def run_release_recipe(tmp_path):
     scripts = tmp_path / "scripts"
     scripts.mkdir()
     shutil.copyfile(ROOT / "scripts/release_artifacts.py", scripts / "release_artifacts.py")
+    shutil.copyfile(ROOT / "scripts/release.sh", scripts / "release.sh")
     write_project(tmp_path)
     binary = tmp_path / "bin"
     binary.mkdir()
@@ -153,6 +154,7 @@ def run_release_recipe(tmp_path):
         executable.write_text(f"#!{sys.executable}\n" + MOCK_COMMAND)
         executable.chmod(0o755)
     shutil.copyfile(ROOT / "justfile", tmp_path / "justfile")
+    shutil.copytree(ROOT / "justfiles", tmp_path / "justfiles")
     just = shutil.which("just")  # the real executable; recipes call the mock `just` from PATH
     assert just, "just must be installed to test the release recipes"
 

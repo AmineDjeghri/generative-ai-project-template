@@ -731,6 +731,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#task-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task organization
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1758,6 +1769,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#task-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task organization
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1996,6 +2018,16 @@ Follow <code>.editorconfig</code> for formatting.
 Agent rules live in <code>AGENTS.md</code>; <code>CLAUDE.md</code> links to it for Claude Code.
 Edit <code>AGENTS.md</code> to update the shared instructions.</p>
 <p><code>just help</code> lists all targets. Next: <a href="../3.conventions/">Conventions</a> and <a href="../4.testing/">Testing</a>.</p>
+<h2 id="task-organization">Task organization<a class="headerlink" href="#task-organization" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Recipes live in <code>justfiles/&lt;group&gt;.just</code>, one file per <code>[group]</code>; the root <code>justfile</code> holds settings, variables and imports.</li>
+<li>Simple commands call tools directly.</li>
+<li><code>scripts/tasks.py</code> handles portable argument forwarding, full-suite guards, builds and temporary directories.</li>
+<li><code>scripts/release.sh</code> retains guarded release operations; <code>scripts/release_status.py</code> reports prerequisites.</li>
+<li><code>just format path/to/file.py</code> formats selected paths; checks use the prepared environment without synchronization.</li>
+<li>Full checks reject filters and <code>PYTEST_ADDOPTS</code>; use <code>just test-local -k name</code> for diagnosis.</li>
+<li><code>PACKAGE_PROJECTS</code> can be overridden through Just or the environment; build and release use the same selection.</li>
+</ul>
 
 
 

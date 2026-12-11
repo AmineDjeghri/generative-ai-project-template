@@ -1580,6 +1580,9 @@ Docker Compose and GitHub releases.</p>
 <p>Open the frontend at <a href="http://localhost:8080">http://localhost:8080</a> or backend API docs at <a href="http://localhost:8000/docs">http://localhost:8000/docs</a>.
 For local Ollama, install it with <code>just install-ollama</code>, then use <code>just run-with-ollama</code>
 to prepare the models and start both services.</p>
+<p>Each <code>just</code> invocation exports values from the optional <code>.env</code> in the repository root,. Exported shell or CI values take precedence. File edits apply to the
+next invocation; restart long-running commands to refresh exported values.
+See <a href="docs/developer/1.setup/#repository-environment">Setup</a>.</p>
 <h2 id="other-ways-to-run">Other ways to run<a class="headerlink" href="#other-ways-to-run" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
