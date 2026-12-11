@@ -22,7 +22,9 @@ pre-commit-status:
 [unix]
 [positional-arguments]
 pre-commit *args='--all-files':
+    @echo "{{ CYAN }}=========> pre-commit...{{ NC }}"
     @uv run --no-sync prek run "$@"
+    @echo "{{ GREEN }}pre-commit complete{{ NC }}"
 
 [group('quality')]
 [windows]
@@ -31,7 +33,9 @@ pre-commit *args='--all-files':
 [positional-arguments]
 pre-commit *args='--all-files':
     $ErrorActionPreference = 'Stop'
+    [Console]::Error.WriteLine("{{ CYAN }}=========> pre-commit...{{ NC }}")
     & uv run --no-sync prek run @args
+    if ($LASTEXITCODE -eq 0) { [Console]::Error.WriteLine("{{ GREEN }}pre-commit complete{{ NC }}") }
     exit $LASTEXITCODE
 
 # Lint code with Ruff

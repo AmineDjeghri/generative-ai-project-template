@@ -2,6 +2,8 @@
 
 import argparse
 import os
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
 import re
 import shlex
@@ -9,6 +11,33 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+COLORS = {"info": "36", "success": "32", "warning": "33", "error": "31"}
+
+
+def emit(
+    text: str,
+    level: str = "info",
+    *,
+    environment: Mapping[str, str] | None = None,
+) -> None:
+    """Print a status without contaminating machine-readable stdout."""
+    values = os.environ if environment is None else environment
+    forced = values.get("FORCE_COLOR", "")
+    color = not values.get("NO_COLOR") and (
+        forced != "0" if forced else sys.stderr.isatty() and values.get("TERM") != "dumb"
+    )
+    if color:
+        text = f"\033[{COLORS[level]}m{text}\033[0m"
+    print(text, file=sys.stderr, flush=True)
+
+
+@contextmanager
+def task_status(name: str, environment: Mapping[str, str] | None = None) -> Iterator[None]:
+    """Announce a task and report completion only after a successful return."""
+    emit(f"=========> {name}...", environment=environment)
+    yield
+    emit(f"{name} complete", "success", environment=environment)
 
 
 def run(command, **kwargs):
@@ -39,6 +68,12 @@ def package_projects():
 
 
 def dispatch(task, arguments):
+    """Announce each task without changing its command arguments or failure status."""
+    with task_status(task):
+        _dispatch(task, arguments)
+
+
+def _dispatch(task, arguments):
     """Execute a task while keeping live integration and release operations explicit."""
     if task == "format":
         if not arguments:
@@ -60,14 +95,15 @@ def dispatch(task, arguments):
             try:
                 invoke("prek", "install", "--hook-type", "pre-commit", "--hook-type", "commit-msg")
             except subprocess.CalledProcessError:
-                print("Git hooks not installed; run just pre-commit-install", file=sys.stderr)
+                emit("Git hooks not installed; run just pre-commit-install", "warning")
         else:
             hooks = Path(result.stdout.strip())
             present = all((hooks / name).is_file() for name in ["pre-commit", "commit-msg"])
-            print(
+            emit(
                 "Git hooks installed."
                 if present
-                else "WARNING: Git hooks missing; run just pre-commit-install."
+                else "WARNING: Git hooks missing; run just pre-commit-install.",
+                "success" if present else "warning",
             )
     elif task in {"test-unit", "test-component", "test-local"}:
         if task == "test-local" and COMPONENT_PATHS:
@@ -167,7 +203,7 @@ def main(argv=None):
     try:
         dispatch(selected.task, selected.arguments)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        print(f"{selected.task} failed: {error}", file=sys.stderr)
+        emit(f"{selected.task} failed: {error}", "error")
         raise SystemExit(
             error.returncode if isinstance(error, subprocess.CalledProcessError) else 1
         ) from None
