@@ -145,6 +145,7 @@ def run_release_recipe(tmp_path):
     scripts = tmp_path / "scripts"
     scripts.mkdir()
     shutil.copyfile(ROOT / "scripts/release_artifacts.py", scripts / "release_artifacts.py")
+    shutil.copyfile(ROOT / "scripts/release.sh", scripts / "release.sh")
     write_project(tmp_path)
     binary = tmp_path / "bin"
     binary.mkdir()
