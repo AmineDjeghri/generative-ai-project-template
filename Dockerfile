@@ -19,6 +19,7 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
 
 # Only what the install needs (.dockerignore keeps everything else, including .env, out)
 COPY justfile pyproject.toml uv.lock README.md ./
+COPY justfiles/ justfiles/
 COPY backend/ backend/
 COPY frontend/ frontend/
 

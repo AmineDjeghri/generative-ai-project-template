@@ -110,6 +110,7 @@ def test_actual_just_preserves_package_defaults_overrides_and_literal_arguments(
     if just is None or os.name == "nt":
         pytest.skip("POSIX executable stub harness requires Just")
     shutil.copyfile(ROOT / "justfile", tmp_path / "justfile")
+    shutil.copytree(ROOT / "justfiles", tmp_path / "justfiles")
     scripts = tmp_path / "scripts"
     scripts.mkdir()
     (scripts / "tasks.py").write_text(
@@ -157,13 +158,16 @@ def test_windows_script_uses_ps1_filename_and_literal_script_arguments(tmp_path)
     just = shutil.which("just")
     if just is None or os.name == "nt":
         pytest.skip("POSIX interpreter stub harness requires Just")
-    text = (ROOT / "justfile").read_text()
-    text = (
-        text.replace("[unix]", "[temporary-unix]")
-        .replace("[windows]", "[unix]")
-        .replace("[temporary-unix]", "[windows]")
-    )
-    (tmp_path / "justfile").write_text(text)
+    shutil.copyfile(ROOT / "justfile", tmp_path / "justfile")
+    (tmp_path / "justfiles").mkdir()
+    for recipes in (ROOT / "justfiles").glob("*.just"):
+        text = (
+            recipes.read_text()
+            .replace("[unix]", "[temporary-unix]")
+            .replace("[windows]", "[unix]")
+            .replace("[temporary-unix]", "[windows]")
+        )
+        (tmp_path / "justfiles" / recipes.name).write_text(text)
     scripts = tmp_path / "scripts"
     scripts.mkdir()
     interpreter = tmp_path / "powershell.exe"

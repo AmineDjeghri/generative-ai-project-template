@@ -43,6 +43,10 @@ Open the frontend at <http://localhost:8080> or backend API docs at <http://loca
 For local Ollama, install it with `just install-ollama`, then use `just run-with-ollama`
 to prepare the models and start both services.
 
+Each `just` invocation exports values from the optional `.env` in the repository root,. Exported shell or CI values take precedence. File edits apply to the
+next invocation; restart long-running commands to refresh exported values.
+See [Setup](docs/developer/1.setup.md#repository-environment).
+
 ## Other ways to run
 
 | Command                                  | Use                                                            |

@@ -58,6 +58,7 @@ def test_local_ollama_checks_models_and_installation(monkeypatch):
 
 def test_just_preflight_failure_prevents_startup(tmp_path):
     shutil.copyfile(ROOT / "justfile", tmp_path / "justfile")
+    shutil.copytree(ROOT / "justfiles", tmp_path / "justfiles")
     (tmp_path / "scripts").mkdir()
     shutil.copyfile(ROOT / "scripts/check_config.py", tmp_path / "scripts/check_config.py")
     (tmp_path / ".env").write_text(
