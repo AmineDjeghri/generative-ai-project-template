@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v1.1.4 (2026-12-24)
+
+### Bug Fixes
+
+- **deps**: Update pypi dependency aiohttp to v3.14.5 [security] (#192)
+  ([#192](https://github.com/AmineDjeghri/generative-ai-project-template/pull/192),
+  [`6aaece9`](https://github.com/AmineDjeghri/generative-ai-project-template/commit/6aaece90021e9951d963743fd396053f48f6da1e))
+
+
 ## v1.1.3 (2026-12-11)
 
 ### Bug Fixes
