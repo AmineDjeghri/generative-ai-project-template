@@ -20,19 +20,19 @@ install-uv:
 [group('setup')]
 [windows]
 install-uv:
-    $ErrorActionPreference = 'Stop'; $uv = Get-Command uv -ErrorAction SilentlyContinue; if ($uv) { Write-Host 'uv exists at' $uv.Source -ForegroundColor Green; uv --version } else { Write-Host 'Installing uv' -ForegroundColor Yellow; irm https://astral.sh/uv/install.ps1 | iex }
+    $ErrorActionPreference = 'Stop'; $uv = Get-Command uv -ErrorAction SilentlyContinue; if ($uv) { Write-Host "{{ GREEN }}uv exists at $($uv.Source){{ NC }}"; uv --version } else { Write-Host "{{ YELLOW }}Installing uv{{ NC }}"; irm https://astral.sh/uv/install.ps1 | iex }
 
 # Explicitly update an existing uv installation
 [group('setup')]
 update-uv:
     uv self update
 
-# Install quality and docs tools without application or Torch dependencies
+# Install quality and documentation tools
 [group('setup')]
 install-tools:
     uv sync --only-group dev --only-group docs {{ UV_SYNC_FLAGS }}
 
-# Install release tools without application or Torch dependencies
+# Install release tools
 [group('setup')]
 install-release:
     uv sync --only-group dev {{ UV_SYNC_FLAGS }}

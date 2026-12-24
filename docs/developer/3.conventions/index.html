@@ -689,6 +689,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#task-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#branches-and-pull-requests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1616,6 +1627,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#task-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Task output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#branches-and-pull-requests" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1724,6 +1746,30 @@ raising is fine only when a loop must go on after one failure.</p>
 <p>Large data: Polars. CPU-bound work: <code>multiprocessing</code> pool map. I/O-bound work: <code>asyncio</code>.</p>
 </li>
 </ul>
+<h2 id="task-output">Task output<a class="headerlink" href="#task-output" title="Permanent link">&para;</a></h2>
+<p>Just recipes use native <code>echo</code> messages and the palette in <code>justfile</code>: cyan starts, green
+successes, yellow warnings and red failures. Python tasks send banners to stderr, preserving
+machine-readable stdout. Automatic colors are disabled without a terminal or for <code>TERM=dumb</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NO_COLOR</code></td>
+<td>Any nonempty value disables task colors, including forced colors.</td>
+</tr>
+<tr>
+<td><code>FORCE_COLOR</code></td>
+<td>A nonempty value other than <code>0</code> forces task colors, including CI; <code>0</code> disables them.</td>
+</tr>
+</tbody>
+</table>
+<p>Python task colors are implemented directly in <code>scripts/tasks.py</code>.
+Just help and recipe listings retain Just's native <code>--color</code> control.</p>
 <h2 id="branches-and-pull-requests">Branches and pull requests<a class="headerlink" href="#branches-and-pull-requests" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Comment on (or create) the issue and wait to be assigned.</li>
@@ -1809,11 +1855,11 @@ raising is fine only when a loop must go on after one failure.</p>
 <p>A <code>!</code> or a <code>BREAKING CHANGE:</code> footer makes any allowed type a breaking change (major release).</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>✨ feat(auth): add GitHub App token rotation
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>🐛 fix(llm): handle empty response from the API
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>💥 feat!(api): remove the v1 endpoint
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>💥 feat!(api): require structured request payloads
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>feat(auth): redesign token flow
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>BREAKING CHANGE: /v1/token removed, use /v2/auth instead
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>BREAKING CHANGE: /auth requires a JSON object with a token field
 </span></code></pre></div>
 <p>On <code>dev</code>, a releasable commit increments the release-candidate counter (<code>1.1.0-rc.1</code> → <code>1.1.0-rc.2</code>)
 unless a larger bump is needed (for example, a breaking change → <code>2.0.0-rc.1</code> when the last stable

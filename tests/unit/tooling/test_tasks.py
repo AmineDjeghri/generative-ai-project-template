@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import io
 import sys
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -252,3 +253,73 @@ def test_integration_collection_does_not_enable_live_reporter(tasks, monkeypatch
             "one",
         ]
     )
+
+
+def test_task_banners_preserve_stdout_and_announce_success(tasks, monkeypatch, capsys):
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setattr(tasks, "_dispatch", lambda task, arguments: print('{"ok": true}'))
+    tasks.dispatch("test-unit", [])
+    captured = capsys.readouterr()
+    assert captured.out == '{"ok": true}\n'
+    assert "\033[36m=========> test-unit...\033[0m" in captured.err
+    assert "\033[32mtest-unit complete\033[0m" in captured.err
+
+
+def test_task_failure_is_red_and_preserves_native_status(tasks, monkeypatch, capsys):
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setattr(
+        tasks, "_dispatch", Mock(side_effect=subprocess.CalledProcessError(17, ["tool"]))
+    )
+    with pytest.raises(SystemExit) as caught:
+        tasks.main(["test-unit"])
+    assert caught.value.code == 17
+    captured = capsys.readouterr()
+    assert "test-unit complete" not in captured.err
+    assert "\033[31mtest-unit failed:" in captured.err
+    assert captured.out == ""
+
+
+@pytest.mark.parametrize(
+    ("environment", "terminal", "colored"),
+    [
+        ({}, True, True),
+        ({}, False, False),
+        ({"TERM": "dumb"}, True, False),
+        ({"FORCE_COLOR": "1"}, False, True),
+        ({"FORCE_COLOR": "0"}, True, False),
+        ({"FORCE_COLOR": "1", "TERM": "dumb"}, False, True),
+        ({"NO_COLOR": "1", "FORCE_COLOR": "1"}, True, False),
+        ({"NO_COLOR": "0"}, True, False),
+        ({"NO_COLOR": ""}, True, True),
+    ],
+)
+def test_banner_color_policy(monkeypatch, environment, terminal, colored):
+    stream = io.StringIO()
+    monkeypatch.setattr(stream, "isatty", lambda: terminal)
+    monkeypatch.setattr(sys, "stderr", stream)
+    TASKS.emit("Building", environment=environment)
+    assert ("\033[36m" in stream.getvalue()) == colored
+    assert "Building" in stream.getvalue()
+
+
+def test_nested_failure_has_no_success_banner(capsys):
+    with (
+        pytest.raises(ValueError, match="failed"),
+        TASKS.task_status("outer", {}),
+        TASKS.task_status("inner", {}),
+    ):
+        raise ValueError("failed")
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert "outer..." in output.err
+    assert "inner..." in output.err
+    assert "complete" not in output.err
+
+
+def test_warning_goes_to_stderr(capsys):
+    TASKS.emit("Hooks missing", "warning")
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert "Hooks missing" in output.err
