@@ -12,7 +12,7 @@ runs:
     - name: Set up cached uv
       uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
-        version: '0.13.17'
+        version: '0.14.0'
         enable-cache: true
         cache-python: true
         cache-suffix: ${{ inputs.profile }}-${{ env.UV_PYTHON || 'project' }}
